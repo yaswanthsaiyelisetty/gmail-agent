@@ -42,6 +42,19 @@ def verify_password(password: str, password_hash: str) -> bool:
     return hmac.compare_digest(_base64url_encode(actual_digest), expected_digest)
 
 
+def generate_password_reset_token() -> str:
+    return secrets.token_urlsafe(32)
+
+
+def hash_password_reset_token(token: str, *, secret_key: str) -> str:
+    digest = hmac.new(
+        secret_key.encode("utf-8"),
+        token.encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+    return digest
+
+
 def create_access_token(
     *,
     subject: UUID,

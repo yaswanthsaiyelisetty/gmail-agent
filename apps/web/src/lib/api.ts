@@ -182,6 +182,24 @@ export type LoginPayload = {
   password: string;
 };
 
+export type PasswordResetRequestPayload = {
+  email: string;
+};
+
+export type PasswordResetRequestResponse = {
+  message: string;
+  reset_url: string | null;
+};
+
+export type PasswordResetConfirmPayload = {
+  token: string;
+  password: string;
+};
+
+export type MessageResponse = {
+  message: string;
+};
+
 export type WorkspaceCreatePayload = {
   name: string;
   company_name: string;
@@ -250,6 +268,22 @@ export function register(payload: RegisterPayload): Promise<User> {
 
 export function login(payload: LoginPayload): Promise<TokenResponse> {
   return apiRequest<TokenResponse>("/auth/login", {
+    method: "POST",
+    body: payload,
+  });
+}
+
+export function requestPasswordReset(
+  payload: PasswordResetRequestPayload,
+): Promise<PasswordResetRequestResponse> {
+  return apiRequest<PasswordResetRequestResponse>("/auth/forgot-password", {
+    method: "POST",
+    body: payload,
+  });
+}
+
+export function confirmPasswordReset(payload: PasswordResetConfirmPayload): Promise<MessageResponse> {
+  return apiRequest<MessageResponse>("/auth/reset-password", {
     method: "POST",
     body: payload,
   });

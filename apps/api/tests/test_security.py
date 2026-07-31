@@ -8,6 +8,8 @@ from app.core.security import (
     create_access_token,
     decode_access_token,
     generate_password_hash,
+    generate_password_reset_token,
+    hash_password_reset_token,
     verify_password,
 )
 
@@ -54,3 +56,13 @@ def test_access_token_rejects_expired_token() -> None:
 
     with pytest.raises(TokenError):
         decode_access_token(token, secret_key="unit-test-secret")
+
+
+def test_password_reset_token_hash_is_secret_bound() -> None:
+    token = generate_password_reset_token()
+
+    assert len(token) >= 32
+    assert hash_password_reset_token(token, secret_key="one") != hash_password_reset_token(
+        token,
+        secret_key="two",
+    )

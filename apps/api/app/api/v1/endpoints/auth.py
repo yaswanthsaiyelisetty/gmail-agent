@@ -1,9 +1,22 @@
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Request, status
 
 from app.api.deps import CurrentUserDep, SessionDep, SettingsDep
-from app.schemas.auth import TokenResponse, UserCreate, UserLogin, UserResponse
+from app.schemas.auth import (
+    PasswordResetConfirm,
+    PasswordResetRequest,
+    PasswordResetRequestResponse,
+    TokenResponse,
+    UserCreate,
+    UserLogin,
+    UserResponse,
+)
 from app.schemas.common import MessageResponse
-from app.services.auth import AuthService, EmailAlreadyRegisteredError, InvalidCredentialsError
+from app.services.auth import (
+    AuthService,
+    EmailAlreadyRegisteredError,
+    InvalidCredentialsError,
+    InvalidPasswordResetTokenError,
+)
 
 router = APIRouter()
 
@@ -47,6 +60,39 @@ async def login(
         expires_in=expires_in,
         user=UserResponse.model_validate(user),
     )
+
+
+@router.post("/forgot-password", response_model=PasswordResetRequestResponse)
+async def forgot_password(
+    payload: PasswordResetRequest,
+    request: Request,
+    session: SessionDep,
+    settings: SettingsDep,
+) -> PasswordResetRequestResponse:
+    service = AuthService(session=session, settings=settings)
+    message, reset_url = await service.request_password_reset(
+        payload,
+        request_ip=request.client.host if request.client else None,
+        user_agent=request.headers.get("user-agent"),
+    )
+    return PasswordResetRequestResponse(message=message, reset_url=reset_url)
+
+
+@router.post("/reset-password", response_model=MessageResponse)
+async def reset_password(
+    payload: PasswordResetConfirm,
+    session: SessionDep,
+    settings: SettingsDep,
+) -> MessageResponse:
+    service = AuthService(session=session, settings=settings)
+    try:
+        await service.confirm_password_reset(payload)
+    except InvalidPasswordResetTokenError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This password reset link is invalid or has expired.",
+        ) from exc
+    return MessageResponse(message="Password reset successfully. You can now log in.")
 
 
 @router.post("/logout", response_model=MessageResponse)

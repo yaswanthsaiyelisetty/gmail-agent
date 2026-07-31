@@ -61,6 +61,11 @@ export default function LoginPage() {
           type="password"
           value={password}
         />
+        <div className="-mt-2 text-right text-sm">
+          <Link className="font-semibold text-[var(--brand)]" href="/forgot-password">
+            Forgot password?
+          </Link>
+        </div>
 
         {error ? <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p> : null}
 

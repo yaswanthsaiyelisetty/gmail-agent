@@ -37,6 +37,25 @@ class UserLogin(BaseModel):
         return normalize_email(value)
 
 
+class PasswordResetRequest(BaseModel):
+    email: str = Field(max_length=320)
+
+    @field_validator("email")
+    @classmethod
+    def validate_email(cls, value: str) -> str:
+        return normalize_email(value)
+
+
+class PasswordResetRequestResponse(BaseModel):
+    message: str
+    reset_url: str | None = None
+
+
+class PasswordResetConfirm(BaseModel):
+    token: str = Field(min_length=32, max_length=256)
+    password: str = Field(min_length=8, max_length=128)
+
+
 class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
